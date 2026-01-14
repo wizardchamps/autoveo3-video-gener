@@ -31,7 +31,8 @@ import {
   MagnifyingGlass,
   Trash,
   VideoCamera,
-  Pause
+  Pause,
+  Upload
 } from '@phosphor-icons/react'
 import { toast } from 'sonner'
 import { useKV } from '@github/spark/hooks'
@@ -283,6 +284,36 @@ function App() {
     toast.success('History cleared')
   }
 
+  const handleImportPrompts = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    if (!file.name.endsWith('.txt')) {
+      toast.error('Please select a .txt file')
+      return
+    }
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      const content = e.target?.result as string
+      if (content) {
+        const lines = content.split('\n').map(line => line.trim()).filter(line => line.length > 0)
+        if (lines.length === 0) {
+          toast.error('No valid prompts found in file')
+          return
+        }
+        setPrompts(content)
+        toast.success(`Imported ${lines.length} prompt${lines.length !== 1 ? 's' : ''} from file`)
+      }
+    }
+    reader.onerror = () => {
+      toast.error('Failed to read file')
+    }
+    reader.readAsText(file)
+    
+    event.target.value = ''
+  }
+
   const completedJobs = videoJobs.filter(j => j.status === 'completed').length
   const totalJobs = videoJobs.length
   const overallProgress = totalJobs > 0 ? (completedJobs / totalJobs) * 100 : 0
@@ -381,21 +412,42 @@ function App() {
                       onChange={(e) => setPrompts(e.target.value)}
                       className="min-h-[200px] font-mono text-sm leading-relaxed"
                     />
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
                       <Badge variant="secondary" className="gap-2">
                         <ListChecks />
                         {promptList.length} PROMPT{promptList.length !== 1 ? 'S' : ''} | {prompts.split('\n').length} LINE{prompts.split('\n').length !== 1 ? 'S' : ''}
                       </Badge>
-                      {promptList.length > 0 && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setPrompts('')}
-                        >
-                          <XCircle className="mr-2" />
-                          Clear All
-                        </Button>
-                      )}
+                      <div className="flex gap-2">
+                        <label htmlFor="import-prompts">
+                          <input
+                            id="import-prompts"
+                            type="file"
+                            accept=".txt"
+                            onChange={handleImportPrompts}
+                            className="hidden"
+                          />
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            asChild
+                          >
+                            <span className="cursor-pointer">
+                              <Upload className="mr-2" />
+                              Import File
+                            </span>
+                          </Button>
+                        </label>
+                        {promptList.length > 0 && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setPrompts('')}
+                          >
+                            <XCircle className="mr-2" />
+                            Clear All
+                          </Button>
+                        )}
+                      </div>
                     </div>
                     {promptList.length === 0 && prompts.trim().length > 0 && (
                       <Alert variant="destructive">
