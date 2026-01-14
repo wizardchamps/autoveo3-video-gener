@@ -34,11 +34,25 @@
 - **Success criteria**: All settings persist, sensible defaults provided, changes reflected in preview/verification
 
 ### Batch Processing Control
+- **Functionality**: Start/stop generation with concurrent batch control and inter-batch delay management
+- **Purpose**: Execute multiple video generations efficiently with rate limiting
+- **Trigger**: User clicks "Start Generation" after configuring prompts
+- **Progression**: User reviews verification dialog → confirms start → batch processing begins → progress tracked in real-time → completion notification
+- **Success criteria**: Videos generate in configured batches, delays enforced between batches, progress accurately tracked, user can monitor all jobs
 
-- **Secondary Colors**: Slate backgrounds (oklch(0.18 0.01 250)) for panels and c
-- **Destructive/Warning**: Electric Orange (oklch(0.68 0.18 45)) - For 
-- **Foreground/Background Pairings**: 
-  - Slate Panel (oklch(0.18 0.01 250)): Light text (oklch(0.92 0.01 195)) - Ratio 13.5:1 ✓
+### Video Preview & Thumbnails
+- **Functionality**: Display generated video thumbnails with preview capability for completed videos
+- **Purpose**: Provide visual confirmation of generated content and quick preview access
+- **Trigger**: Video job completes successfully
+- **Progression**: Job completes → thumbnail generated → user clicks thumbnail → preview modal opens → user can play/pause video
+- **Success criteria**: Thumbnails display for completed videos, preview shows full video, playback controls work smoothly
+
+### Download History & Replay
+- **Functionality**: Persistent storage of all generated videos with metadata, searchable history, and replay capability
+- **Purpose**: Allow users to review past generations and re-download videos without regenerating
+- **Trigger**: User accesses history tab or completes video generation
+- **Progression**: User opens history → browses past generations → clicks video → previews in modal → downloads if needed → can replay generation with same settings
+- **Success criteria**: All videos persist in history with timestamps and settings, search/filter works, replay recreates exact configuration, downloads work reliably
 
 ## Font Selection
 Technical precision with excellent readability for extended configuration sessions.
